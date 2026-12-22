@@ -125,19 +125,14 @@ public class ALMicrophone implements Microphone {
         if (bufferSize > available) {
             throw new IllegalStateException(String.format("Failed to read from microphone: Capacity %s, available %s", bufferSize, available));
         }
-        float[] buff = new float[captureStereo ? bufferSize * 2 : bufferSize];
+        short[] buff = new short[captureStereo ? bufferSize * 2 : bufferSize];
         ALC11.alcCaptureSamples(device, buff, bufferSize);
         SoundManager.checkAlcError(device);
-
-        if (captureStereo) {
-            return AudioUtils.stereoFloatsToMonoShortsNormalized(buff);
-        } else {
-            return AudioUtils.floatsToShortsNormalized(buff);
-        }
+        return captureStereo ? AudioUtils.stereoToMono(buff) : buff;
     }
 
     private long openMic(String string) throws MicrophoneException {
-        long device = ALC11.alcCaptureOpenDevice(string, sampleRate, captureStereo ? EXTFloat32.AL_FORMAT_STEREO_FLOAT32 : EXTFloat32.AL_FORMAT_MONO_FLOAT32, bufferSize);
+        long device = ALC11.alcCaptureOpenDevice(string, sampleRate, captureStereo ? AL11.AL_FORMAT_STEREO16 : AL11.AL_FORMAT_MONO16, bufferSize);
         if (device == 0L) {
             throw new MicrophoneException("Failed to open microphone");
         }

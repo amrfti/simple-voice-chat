@@ -59,6 +59,14 @@ public class AudioUtils {
         return shortAudioData;
     }
 
+    public static short[] stereoToMono(short[] audioData) {
+        short[] mono = new short[audioData.length / 2];
+        for (int i = 0; i < mono.length; i++) {
+            mono[i] = (short) (((int) audioData[i * 2] + (int) audioData[i * 2 + 1]) / 2);
+        }
+        return mono;
+    }
+
     public static short[] floatsToShorts(float[] floats) {
         short[] shorts = new short[floats.length];
         for (int i = 0; i < floats.length; i++) {
